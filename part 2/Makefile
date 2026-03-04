@@ -1,4 +1,4 @@
-obj-m += mytimer.o
+obj-m += src/mytimer.o
 
 KDIR := /lib/modules/$(shell uname -r)/build
 

@@ -9,7 +9,7 @@
 #define BUFFER_LEN 256
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("Vincent Zheng");
+MODULE_AUTHOR("cop4610t");
 MODULE_DESCRIPTION("A simple timer module");
 
 static struct proc_dir_entry *proc_entry;
