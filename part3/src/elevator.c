@@ -170,6 +170,12 @@ static int workerThread(void *data){
             break;
         }
 
+        /* if passengers waiting on current floor, stay and load them */
+        if (next_floor == -1 && !list_empty(&floor_list[elevator_data.currFloor - 1])) {
+            mutex_unlock(&elevator_mutex);
+            continue;
+        }
+
         /* use scheduling algorithm to pick next floor */
         if (next_floor == -1) {
             elevator_data.state = IDLE;
