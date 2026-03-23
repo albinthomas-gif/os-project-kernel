@@ -13,9 +13,9 @@ MODULE_AUTHOR("cop4610-proj2-group3");
 MODULE_DESCRIPTION("Elevator kernel module");
 
 /* syscall stubs declared in syscalls.c */
-extern long (*STUB_start_elevator)(void);
-extern long (*STUB_issue_request)(int, int, int);
-extern long (*STUB_stop_elevator)(void);
+extern int (*STUB_start_elevator)(void);
+extern int (*STUB_issue_request)(int, int, int);
+extern int (*STUB_stop_elevator)(void);
 
 #define ENTRY_NAME "elevator"
 #define PERMS 0644
@@ -288,7 +288,7 @@ static const struct proc_ops elevator_fops = {
 };
 
 /* start_elevator syscall: activates elevator from OFFLINE */
-long start_elevator(void)
+int start_elevator(void)
 {
     mutex_lock(&elevator_mutex);
     if (elevator_data.state != OFFLINE) {
@@ -305,7 +305,7 @@ long start_elevator(void)
 }
 
 /* issue_request syscall: adds passenger to floor queue */
-long issue_request(int start_floor, int dest_floor, int type)
+int issue_request(int start_floor, int dest_floor, int type)
 {
     struct passenger *p;
 
@@ -335,7 +335,7 @@ long issue_request(int start_floor, int dest_floor, int type)
 }
 
 /* stop_elevator syscall: signals elevator to drain then go OFFLINE */
-long stop_elevator(void)
+int stop_elevator(void)
 {
     mutex_lock(&elevator_mutex);
     if (stop_requested) {
