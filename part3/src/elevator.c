@@ -23,7 +23,7 @@ extern int (*STUB_stop_elevator)(void);
 
 static struct proc_dir_entry *elevator_entry;
 
-//the  5 different elevator states
+//the 5 different elevator states
 enum elevator_state{
     OFFLINE,
     IDLE,
@@ -32,6 +32,7 @@ enum elevator_state{
     DOWN
 };
 
+//structs to represent passengers and elevator
 struct passenger{
     struct list_head list;
     int type;
@@ -40,6 +41,7 @@ struct passenger{
     int destFloor;
 };
 
+//structs to represent passengers and elevator
 struct elevator{
     enum elevator_state state;
     int currFloor;
@@ -95,6 +97,7 @@ void loadPassengers(void){
         if(elevator_data.loadWeight + p->weight > 70)
             break;
 
+        //moves the passengers from the floor to the elevator
         list_del(temp);
         list_add_tail(&p->list, &elevator_list);
         elevator_data.passengerCount++;
@@ -112,14 +115,18 @@ static int choose_next_floor(void)
     struct passenger *p;
     struct list_head *pos;
 
+    //check if any passengers inside need to go up or down
     list_for_each(pos, &elevator_list) {
         p = list_entry(pos, struct passenger, list);
         if (p->destFloor > cur) reason_up = 1;
         if (p->destFloor < cur) reason_down = 1;
     }
 
+    //check waiting passengers above
     for (i = cur; i < 5; i++)
         if (!list_empty(&floor_list[i])) reason_up = 1;
+
+    //checks waiting passengers below
     for (i = 0; i < cur - 1; i++)
         if (!list_empty(&floor_list[i])) reason_down = 1;
 
@@ -153,6 +160,7 @@ static int workerThread(void *data){
             continue;
         }
 
+        //load and unload passengers 
         elevator_data.state = LOADING;
         unloadPassengers();
         loadPassengers();
@@ -196,6 +204,7 @@ static int workerThread(void *data){
     return 0;
 }
 
+//function that displays the elevator state to /proc/elevator */
 static ssize_t elevator_read(struct file *file, char __user *buffer, size_t count, loff_t *ppos){
     char buf[10000];
     int len = 0;
@@ -209,6 +218,7 @@ static ssize_t elevator_read(struct file *file, char __user *buffer, size_t coun
 
     mutex_lock(&elevator_mutex);
     
+    //prints the elevator state, current floor, and load
     switch(elevator_data.state){
         case OFFLINE:
             len += sprintf(buf + len, "Elevator state: OFFLINE\n");
@@ -314,7 +324,7 @@ int start_elevator(void)
 int issue_request(int start_floor, int dest_floor, int type)
 {
     struct passenger *p;
-
+    
     if (start_floor < 1 || start_floor > 5) return 1;
     if (dest_floor < 1 || dest_floor > 5)   return 1;
     if (start_floor == dest_floor)           return 1;
